@@ -362,6 +362,35 @@ func CollapseDottedInitialisms(s string) string {
 	})
 }
 
+// expandPeriodRequiredAbbreviations expands "St.", "No." and "feat." while
+// their periods are still there. Separator normalization turns periods into
+// spaces, after which they can no longer be told apart from "st", "no" and
+// "feat". A match that ends the title is left alone, since its period is more
+// likely the end of a sentence ("Just Say No.").
+func expandPeriodRequiredAbbreviations(s string) string {
+	if !strings.Contains(s, ".") {
+		return s
+	}
+	words := strings.Fields(s)
+	// Trailing separators are trimmed later, so the title's last word is the
+	// last one that is not only separators.
+	last := len(words) - 1
+	for last > 0 && strings.Trim(words[last], "-:;.,_/\\ ") == "" {
+		last--
+	}
+	changed := false
+	for i, word := range words[:last] {
+		if expansion, found := periodRequiredAbbreviations[strings.ToLower(word)]; found {
+			words[i] = expansion
+			changed = true
+		}
+	}
+	if !changed {
+		return s
+	}
+	return strings.Join(words, " ")
+}
+
 // checkAbbreviation checks if a word (in lowercase) matches a known abbreviation.
 // Returns (expansion, found).
 func checkAbbreviation(lowerWord string) (string, bool) {
@@ -616,7 +645,11 @@ func ConvertRomanNumerals(s string) string {
 				}
 				// Check word boundary after numeral
 				endIdx := i + len(num.pattern)
-				atEnd := endIdx == len(runeSlice) || !isLatinWordCharForRoman(runeSlice[endIdx])
+				// A non-ASCII Latin letter after the numeral means it is part of
+				// a word: "Viña" is not "VI" followed by "ña".
+				atEnd := endIdx == len(runeSlice) ||
+					(!isLatinWordCharForRoman(runeSlice[endIdx]) &&
+						!unicode.Is(unicode.Latin, runeSlice[endIdx]))
 
 				if atEnd {
 					_, _ = result.WriteString(num.replacement)

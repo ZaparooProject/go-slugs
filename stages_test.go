@@ -783,6 +783,9 @@ func TestConvertRomanNumerals(t *testing.T) {
 		// Mid-string multi-letter conversions.
 		{"mid VII", "Final Fantasy VII", "final fantasy 7"},
 		{"mid II", "Street Fighter II", "street fighter 2"},
+		// A numeral followed by a non-ASCII Latin letter is part of a word.
+		{"VI before ñ", "Viña del Mar", "viña del mar"},
+		{"trailing VII after accented word", "Pokémon VII", "pokémon 7"},
 	}
 
 	for _, tt := range tests {

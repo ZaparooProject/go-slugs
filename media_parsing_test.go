@@ -422,6 +422,26 @@ func TestParseGame_AbbreviationExpansion(t *testing.T) {
 			input:    "Donkey Kong Jr.",
 			expected: "donkey kong junior",
 		},
+		{
+			name:     "St expansion",
+			input:    "St. Dragon",
+			expected: "saint dragon",
+		},
+		{
+			name:     "No expansion",
+			input:    "Mario No. 1",
+			expected: "mario number 1",
+		},
+		{
+			name:     "period-required abbreviation ending the title",
+			input:    "Just Say No.",
+			expected: "just say no",
+		},
+		{
+			name:     "period-required abbreviation before trailing separators",
+			input:    "Just Say No. -",
+			expected: "just say no",
+		},
 	}
 
 	for _, tt := range tests {
@@ -2093,6 +2113,16 @@ func TestParseMusic_DiscNumbers(t *testing.T) {
 			name:     "CD2 format",
 			input:    "Pink Floyd - The Wall (1979) CD2",
 			expected: "Pink Floyd The Wall",
+		},
+		{
+			name:     "CD 1 with space",
+			input:    "Album CD 1",
+			expected: "Album",
+		},
+		{
+			name:     "CD 1 with dots",
+			input:    "Album.CD.1",
+			expected: "Album",
 		},
 		{
 			name:     "Disc 1 with space",

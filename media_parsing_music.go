@@ -38,8 +38,10 @@ var (
 		`(?i)\b(cd|web|vinyl|sacd|dvd|blu-?ray|dat|cassette|tape|radio|fm|live|bootleg)\b`,
 	)
 
-	// Disc/CD numbers: CD1, CD2, Disc1, Disc2, Disc 1, Disc 2
-	musicDiscRegex = regexp.MustCompile(`(?i)\b(cd|disc)\s*\d{1,2}\b`)
+	// Disc/CD numbers: CD1, CD2, Disc1, Disc2, Disc 1, Disc 2, CD.1, Disc_2.
+	// Dots and underscores count because scene tags are stripped before
+	// separators become spaces.
+	musicDiscRegex = regexp.MustCompile(`(?i)\b(cd|disc)[\s._]*\d{1,2}\b`)
 
 	// Multiple consecutive spaces
 	multipleSpacesRegex = regexp.MustCompile(`\s+`)
@@ -150,12 +152,13 @@ func StripMusicSceneTags(s string) string {
 	s = musicQualityRegex.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 
-	// Strip source tags
-	s = musicSourceRegex.ReplaceAllString(s, "")
+	// Strip disc numbers before source tags, which would otherwise take the
+	// "CD" out of "CD 1" and leave the number behind.
+	s = musicDiscRegex.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 
-	// Strip disc numbers (these are metadata, not album identifiers)
-	s = musicDiscRegex.ReplaceAllString(s, "")
+	// Strip source tags
+	s = musicSourceRegex.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 
 	// Strip trailing group tag (e.g., "-GROUP" at the end)

@@ -71,6 +71,8 @@ func ParseGame(title string) string {
 	// Must happen here so the Roman numeral pass below doesn't see isolated "V"→"5".
 	s = CollapseDottedInitialisms(s)
 
+	s = expandPeriodRequiredAbbreviations(s)
+
 	// Trim trailing separators before abbreviation expansion
 	// This ensures "Bros-" → "Bros" so abbreviation matching works
 	s = strings.TrimRight(s, "-:;.,_/\\ ")

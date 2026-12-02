@@ -150,12 +150,13 @@ func StripMusicSceneTags(s string) string {
 	s = musicQualityRegex.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 
-	// Strip source tags
-	s = musicSourceRegex.ReplaceAllString(s, "")
+	// Strip disc numbers before source tags, which would otherwise take the
+	// "CD" out of "CD 1" and leave the number behind.
+	s = musicDiscRegex.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 
-	// Strip disc numbers (these are metadata, not album identifiers)
-	s = musicDiscRegex.ReplaceAllString(s, "")
+	// Strip source tags
+	s = musicSourceRegex.ReplaceAllString(s, "")
 	s = strings.TrimSpace(s)
 
 	// Strip trailing group tag (e.g., "-GROUP" at the end)

@@ -437,6 +437,11 @@ func TestParseGame_AbbreviationExpansion(t *testing.T) {
 			input:    "Just Say No.",
 			expected: "just say no",
 		},
+		{
+			name:     "period-required abbreviation before trailing separators",
+			input:    "Just Say No. -",
+			expected: "just say no",
+		},
 	}
 
 	for _, tt := range tests {
@@ -2112,6 +2117,11 @@ func TestParseMusic_DiscNumbers(t *testing.T) {
 		{
 			name:     "CD 1 with space",
 			input:    "Album CD 1",
+			expected: "Album",
+		},
+		{
+			name:     "CD 1 with dots",
+			input:    "Album.CD.1",
 			expected: "Album",
 		},
 		{

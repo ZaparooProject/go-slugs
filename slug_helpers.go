@@ -372,8 +372,14 @@ func expandPeriodRequiredAbbreviations(s string) string {
 		return s
 	}
 	words := strings.Fields(s)
+	// Trailing separators are trimmed later, so the title's last word is the
+	// last one that is not only separators.
+	last := len(words) - 1
+	for last > 0 && strings.Trim(words[last], "-:;.,_/\\ ") == "" {
+		last--
+	}
 	changed := false
-	for i, word := range words[:len(words)-1] {
+	for i, word := range words[:last] {
 		if expansion, found := periodRequiredAbbreviations[strings.ToLower(word)]; found {
 			words[i] = expansion
 			changed = true

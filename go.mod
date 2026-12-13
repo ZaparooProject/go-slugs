@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	pgregory.net/rapid v1.3.0
 )
 
